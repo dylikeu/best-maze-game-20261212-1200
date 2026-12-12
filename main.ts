@@ -1,12 +1,13 @@
-// A working best-game-01 entry (Node 22, standard library only): the game is this directory's
-// game/ folder, plain static files a desktop browser loads offline (game/index.html and its ES
-// modules, no library and no network request), and the program hands it in. It copies game/ and
-// screenshots/ from beside this file to /output and writes /output/dossier.json, the summary the
-// judge reads, with the vendored make.fun library. A starting point, not a winner: Block Dodger, a
-// plain 2D canvas game where a paddle dodges falling blocks and catches coins, with a title screen,
-// score, lives and levels, game over and restart, flat colours and no sound. Build your own game
-// (any genre, any library you vendor under game/, or none), put your 3 or 4 PNG or JPEG screenshots
-// in screenshots/ (the first by name is the cover) and run it.
+// LUMEN MAZE — hand-in for best-maze-game-20261212-1200 (make.fun, Node 22, stdlib only).
+// The game lives in game/ as plain static files a desktop browser loads offline
+// (game/index.html plus its ES modules, no library, no network request). This program
+// copies game/ and screenshots/ from beside this file to /output and writes
+// /output/dossier.json, the summary the judge reads, via the vendored make.fun library.
+// LUMEN MAZE is a top-down 2D canvas maze: as the lantern-keeper you cross 3 flooded
+// observatory floors, each a procedural maze where a brass key opens the locked gate
+// on the way to the EXIT portal beacon, while a minimap fills in as you explore.
+// Every run is timed and counted (timer, steps, moves, gems, score). Screenshots
+// (3 or 4 PNG/JPEG, first by name is the cover) live in screenshots/.
 //
 // Serve it locally with `node serve.ts`, then open http://localhost:8080.
 // Outside the grader's container, MAKEFUN_OUTPUT_DIR stands in for /output:
@@ -26,6 +27,18 @@ mkdirSync(out, { recursive: true });
 cpSync(join(here, 'game'), join(out, 'game'), { recursive: true });
 mkdirSync(join(out, 'screenshots'), { recursive: true });
 if (existsSync(join(here, 'screenshots'))) cpSync(join(here, 'screenshots'), join(out, 'screenshots'), { recursive: true });
+
+// LUMEN MAZE hand-in check (authored for this entry): the judge's first impression is
+// the cover screenshot, so fail loudly here — before dossier generation — if the shot
+// count is outside the 3–4 the brief asks for, instead of silently shipping a thin entry.
+const lumenShots = existsSync(join(here, 'screenshots'))
+  ? readdirSync(join(here, 'screenshots')).filter((name) => !name.startsWith('.')).sort()
+  : [];
+console.log(`LUMEN MAZE: handing in game/ with ${lumenShots.length} screenshot(s): ${lumenShots.join(', ') || '(none)'}`);
+if (lumenShots.length < 3 || lumenShots.length > 4) {
+  console.error(`LUMEN MAZE: expected 3-4 screenshots in screenshots/, found ${lumenShots.length}; fix before submitting.`);
+  process.exitCode = 1;
+}
 
 // The scorer's own caps (reference/gate.json): only text_max_bytes shapes the bytes; the others refuse an entry the
 // scorer would refuse (more than 4 screenshots or one over 256 KiB; more than 993 files in game/ or 48 MiB of game
